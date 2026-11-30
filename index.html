@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#f5f5f7">
@@ -234,6 +234,26 @@ label {
   display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
   padding-bottom: 32px;
 }
+#screen-shop.has-bar {
+  padding-bottom: calc(120px + var(--safe));
+}
+.checkout-bar {
+  position: fixed;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 460px;
+  z-index: 9;
+  padding: 12px 20px calc(12px + var(--safe));
+  background: rgba(245, 245, 247, .88);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  border-top: .5px solid var(--line);
+  display: none;
+}
+.checkout-bar.on { display: block; }
+.checkout-bar .btn { box-shadow: 0 6px 16px rgba(0, 113, 227, .28); }
 .card {
   position: relative;
   background: var(--card);
@@ -453,6 +473,9 @@ label {
       <button class="chip sale" type="button" data-section="sale">SALE</button>
     </div>
     <div class="grid" id="grid"></div>
+    <div class="checkout-bar" id="checkout-bar" hidden>
+      <button class="btn" type="button" id="btn-checkout-bar">Оформить заказ</button>
+    </div>
   </section>
 
   <section class="screen" id="screen-success">
@@ -1017,11 +1040,30 @@ function addSelected() {
   toast('Добавлено в корзину');
 }
 
+function updateCheckoutBar() {
+  var bar = $('#checkout-bar');
+  var btn = $('#btn-checkout-bar');
+  var shop = $('#screen-shop');
+  if (!bar || !btn) return;
+  var n = cartCount();
+  if (!n) {
+    bar.classList.remove('on');
+    bar.hidden = true;
+    if (shop) shop.classList.remove('has-bar');
+    return;
+  }
+  btn.textContent = 'Оформить заказ · ' + formatNum(cartTotal()) + ' киберонов';
+  bar.hidden = false;
+  bar.classList.add('on');
+  if (shop) shop.classList.add('has-bar');
+}
+
 function updateCartBadge() {
   var n = cartCount();
   var el = $('#cart-count');
   el.textContent = n;
   el.classList.toggle('hide', n === 0);
+  updateCheckoutBar();
 }
 
 function openCart() {
@@ -1381,6 +1423,8 @@ function bind() {
   $('#cart-close').addEventListener('click', closeCart);
   $('#cart').addEventListener('click', function (e) { if (e.target.id === 'cart') closeCart(); });
   $('#btn-order').addEventListener('click', doOrder);
+  var checkoutBtn = $('#btn-checkout-bar');
+  if (checkoutBtn) checkoutBtn.addEventListener('click', function () { openCart(); });
   $('#btn-back-shop').addEventListener('click', function () { showScreen('shop'); });
 }
 
